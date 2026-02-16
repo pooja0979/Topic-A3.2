@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Schema & Normalization - IB DP CS Notes</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Indie+Flower&family=Patrick+Hand&family=Caveat:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Patrick Hand', cursive;
+            background-color: #f5e6d3;
+            padding: 20px;
+        }
+        
+        .page {
+            background: linear-gradient(to bottom, 
+                transparent 0%, 
+                transparent calc(100% - 1px), 
+                #d4a574 calc(100% - 1px), 
+                #d4a574 100%);
+            background-size: 100% 30px;
+            background-position: 0 10px;
+            max-width: 900px;
+            margin: 0 auto 30px;
+            padding: 40px 40px 40px 90px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+            min-height: 1000px;
+            background-color: #fff;
+        }
+        
+        .page::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 60px;
+            background: linear-gradient(to right, #e8d5c4 0%, #f5e6d3 100%);
+            border-right: 2px dashed #c4a57b;
+        }
+        
+        .spiral-hole {
+            position: absolute;
+            left: 20px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 3px solid #8b7355;
+            border-radius: 50%;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            font-family: 'Indie Flower', cursive;
+            font-size: 42px;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            text-decoration: underline;
+            text-decoration-color: #e74c3c;
+            text-decoration-thickness: 3px;
+        }
+        
+        h2 {
+            font-size: 32px;
+            color: #2980b9;
+            margin: 25px 0 15px;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+        }
+        
+        h3 {
+            font-size: 26px;
+            color: #27ae60;
+            margin: 20px 0 10px;
+        }
+        
+        p, li {
+            font-size: 20px;
+            line-height: 1.8;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .highlight {
+            background-color: #fff59d;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+        
+        .box {
+            border: 3px solid #34495e;
+            padding: 15px;
+            margin: 20px 0;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+        }
+        
+        .example {
+            border: 2px dashed #e74c3c;
+            padding: 15px;
+            margin: 15px 0;
+            background-color: #ffe5e5;
+            border-radius: 8px;
+        }
+        
+        .diagram {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: white;
+            border: 2px solid #34495e;
+            border-radius: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: white;
+        }
+        
+        th, td {
+            border: 2px solid #34495e;
+            padding: 10px;
+            text-align: left;
+            font-size: 18px;
+        }
+        
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .arrow {
+            font-size: 24px;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        ul {
+            margin-left: 30px;
+        }
+        
+        .key-term {
+            color: #8e44ad;
+            font-weight: bold;
+            font-size: 22px;
+        }
+        
+        .note {
+            background-color: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 10px;
+            margin: 15px 0;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 10px;
+            margin: 15px 0;
+        }
+        
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            right: 40px;
+            font-size: 24px;
+            color: #7f8c8d;
+        }
+        
+        /* Interactive Elements */
+        .interactive-area {
+            background: #f0f8ff;
+            border: 3px solid #2980b9;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .draggable {
+            background: #fff;
+            border: 2px solid #34495e;
+            padding: 12px 20px;
+            margin: 8px;
+            border-radius: 8px;
+            cursor: move;
+            display: inline-block;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .draggable:hover {
+            background: #e8f4f8;
+            transform: scale(1.05);
+        }
+        
+        .draggable.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+        
+        .drop-zone {
+            min-height: 60px;
+            border: 3px dashed #95a5a6;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            background: #ecf0f1;
+            transition: all 0.3s ease;
+        }
+        
+        .drop-zone.drag-over {
+            background: #d5f4e6;
+            border-color: #27ae60;
+            border-style: solid;
+        }
+        
+        .drop-zone.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            border-style: solid;
+        }
+        
+        .drop-zone.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            border-style: solid;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            font-family: 'Patrick Hand', cursive;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        .btn-success {
+            background: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .btn-reset {
+            background: #e74c3c;
+        }
+        
+        .btn-reset:hover {
+            background: #c0392b;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 20px;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .feedback.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+        
+        .schema-layer {
+            background: white;
+            border: 3px solid #34495e;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .schema-layer::before {
+            content: attr(data-layer);
+            position: absolute;
+            top: -15px;
+            left: 20px;
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .entity-box {
+            border: 3px solid #2c3e50;
+            background: #ecf0f1;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 8px;
+            display: inline-block;
+            min-width: 150px;
+        }
+        
+        .entity-header {
+            background: #34495e;
+            color: white;
+            padding: 8px;
+            margin: -10px -10px 10px -10px;
+            border-radius: 5px 5px 0 0;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .attribute {
+            padding: 5px;
+            margin: 3px 0;
+            font-size: 16px;
+        }
+        
+        .pk {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .fk {
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        svg {
+            width: 100%;
+            height: auto;
+        }
+        
+        .nf-comparison {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .nf-card {
+            border: 3px solid #34495e;
+            border-radius: 10px;
+            padding: 15px;
+            background: white;
+        }
+        
+        .nf-card h4 {
+            background: #3498db;
+            color: white;
+            padding: 10px;
+            margin: -15px -15px 10px -15px;
+            border-radius: 7px 7px 0 0;
+            text-align: center;
+            font-size: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .nf-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PAGE 1: Database Schema - Overview -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📐 Database Schema</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">A3.2.1 - Understanding Database Architecture</p>
+    
+    <h2>🎯 What is a Database Schema?</h2>
+    <div class="box">
+        <p><span class="key-term">Database Schema:</span> The blueprint or structure of a database that defines how data is organized and how relationships are established.</p>
+        <p>Think of it as the <span class="highlight">architectural plan</span> of a building before construction! 🏗️</p>
+    </div>
+    
+    <h2>Three Levels of Database Schema</h2>
+    <div class="diagram">
+        <svg viewBox="0 0 700 400">
+            <!-- Conceptual Layer -->
+            <rect x="50" y="50" width="600" height="90" fill="#e8f5e9" stroke="#27ae60" stroke-width="3" rx="10"/>
+            <text x="350" y="75" text-anchor="middle" font-size="22" font-weight="bold" fill="#27ae60">CONCEPTUAL SCHEMA</text>
+            <text x="350" y="100" text-anchor="middle" font-size="16" fill="#2c3e50">High-level, user-friendly view</text>
+            <text x="350" y="120" text-anchor="middle" font-size="16" fill="#2c3e50">What data exists? (Entities & Relationships)</text>
+            
+            <!-- Arrow down -->
+            <path d="M 350 150 L 350 180" stroke="#34495e" stroke-width="3" marker-end="url(#arrowhead)"/>
+            
+            <!-- Logical Layer -->
+            <rect x="50" y="190" width="600" height="90" fill="#fff3e0" stroke="#ff9800" stroke-width="3" rx="10"/>
+            <text x="350" y="215" text-anchor="middle" font-size="22" font-weight="bold" fill="#ff9800">LOGICAL SCHEMA</text>
+            <text x="350" y="240" text-anchor="middle" font-size="16" fill="#2c3e50">Implementation view</text>
+            <text x="350" y="260" text-anchor="middle" font-size="16" fill="#2c3e50">How is data structured? (Tables, Columns, Keys)</text>
+            
+            <!-- Arrow down -->
+            <path d="M 350 290 L 350 320" stroke="#34495e" stroke-width="3" marker-end="url(#arrowhead)"/>
+            
+            <!-- Physical Layer -->
+            <rect x="50" y="330" width="600" height="90" fill="#e3f2fd" stroke="#2196f3" stroke-width="3" rx="10"/>
+            <text x="350" y="355" text-anchor="middle" font-size="22" font-weight="bold" fill="#2196f3">PHYSICAL SCHEMA</text>
+            <text x="350" y="380" text-anchor="middle" font-size="16" fill="#2c3e50">Storage view</text>
+            <text x="350" y="400" text-anchor="middle" font-size="16" fill="#2c3e50">Where/how is data stored? (Files, Indexes, Storage)</text>
+            
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#34495e"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+    <div class="note">
+        <strong>💡 Key Concept:</strong> Each level provides a different perspective of the same database, from abstract concepts to concrete storage!
+    </div>
+    
+    <div class="page-number">Page 1</div>
+</div>
+
+<!-- PAGE 2: Conceptual Schema -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🌳 Conceptual Schema</h1>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p><span class="key-term">Conceptual Schema:</span> The highest-level description of the database that focuses on <span class="highlight">what data</span> the system will contain, without worrying about <span class="highlight">how</span> it will be implemented.</p>
+    </div>
+    
+    <h3>Key Characteristics:</h3>
+    <ul>
+        <li>📝 <strong>Database-independent</strong> - not tied to any specific DBMS</li>
+        <li>👥 <strong>User-friendly</strong> - understandable by non-technical stakeholders</li>
+        <li>🎨 <strong>Entity-focused</strong> - shows entities and their relationships</li>
+        <li>🚫 <strong>No implementation details</strong> - no data types, keys, or storage</li>
+    </ul>
+    
+    <h2>Example: School Library System</h2>
+    <div class="schema-layer" data-layer="CONCEPTUAL">
+        <h3 style="margin-top: 0;">Entities & Relationships:</h3>
+        <div class="diagram">
+            <svg viewBox="0 0 700 400" style="width: 100%; height: 420px;">
+                <!-- Student Entity -->
+                <rect x="50" y="100" width="150" height="100" fill="#d4edda" stroke="#28a745" stroke-width="3" rx="5"/>
+                <text x="125" y="135" text-anchor="middle" font-size="20" font-weight="bold">STUDENT</text>
+                <text x="125" y="160" text-anchor="middle" font-size="14">StudentID</text>
+                <text x="125" y="180" text-anchor="middle" font-size="14">Name</text>
+                
+                <!-- Borrows relationship -->
+                <line x1="200" y1="150" x2="360" y2="150" stroke="#34495e" stroke-width="2"/>
+                <polygon points="205,145 200,150 205,155" fill="#34495e"/>
+                <polygon points="355,145 360,150 355,155" fill="#34495e"/>
+                <text x="280" y="135" text-anchor="middle" font-size="16" font-style="italic">borrows</text>
+                <text x="230" y="170" text-anchor="middle" font-size="16" font-weight="bold">M</text>
+                <text x="330" y="170" text-anchor="middle" font-size="16" font-weight="bold">N</text>
+                
+                <!-- Book Entity -->
+                <rect x="360" y="100" width="150" height="100" fill="#fff3cd" stroke="#ffc107" stroke-width="3" rx="5"/>
+                <text x="435" y="135" text-anchor="middle" font-size="20" font-weight="bold">BOOK</text>
+                <text x="435" y="160" text-anchor="middle" font-size="14">ISBN</text>
+                <text x="435" y="180" text-anchor="middle" font-size="14">Title</text>
+                
+                <!-- Written by relationship -->
+                <line x1="435" y1="200" x2="435" y2="290" stroke="#34495e" stroke-width="2"/>
+                <polygon points="430,205 435,200 440,205" fill="#34495e"/>
+                <polygon points="430,285 435,290 440,285" fill="#34495e"/>
+                <text x="475" y="245" text-anchor="start" font-size="16" font-style="italic">written by</text>
+                <text x="455" y="220" text-anchor="middle" font-size="16" font-weight="bold">N</text>
+                <text x="455" y="280" text-anchor="middle" font-size="16" font-weight="bold">1</text>
+                
+                <!-- Author Entity -->
+                <rect x="360" y="300" width="150" height="90" fill="#e3f2fd" stroke="#2196f3" stroke-width="3" rx="5"/>
+                <text x="435" y="335" text-anchor="middle" font-size="20" font-weight="bold">AUTHOR</text>
+                <text x="435" y="360" text-anchor="middle" font-size="14">AuthorID</text>
+                <text x="435" y="380" text-anchor="middle" font-size="14">Name</text>
+            </svg>
+        </div>
+        
+        <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+            <p style="margin: 5px 0;"><strong>📖 Reading the diagram:</strong></p>
+            <p style="margin: 5px 0;">• Students BORROW Books (M:N - many-to-many)</p>
+            <p style="margin: 5px 0;">• Books are WRITTEN BY Authors (N:1 - many-to-one)</p>
+            <p style="margin: 5px 0;">• This shows WHAT data exists, not HOW it's stored</p>
+        </div>
+    </div>
+    
+    <div class="note">
+        <strong>🎯 Focus:</strong> At this level, we're describing <em>what</em> the system tracks (students, books, authors) and their relationships, NOT how it's stored!
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;">
+        <button class="btn" onclick="document.getElementById('erd-practice').scrollIntoView({behavior: 'smooth'})">🎯 Practice ERD Questions</button>
+    </div>
+    
+    <div class="page-number">Page 2</div>
+</div>
+
+<!-- PAGE 3: Logical Schema -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🗂️ Logical Schema</h1>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p><span class="key-term">Logical Schema:</span> Defines <span class="highlight">how data is organized</span> in the database using tables, columns, data types, and relationships. This is the implementation blueprint!</p>
+    </div>
+    
+    <h3>Key Characteristics:</h3>
+    <ul>
+        <li>📊 <strong>Table-based</strong> - entities become tables</li>
+        <li>🔑 <strong>Keys defined</strong> - primary keys and foreign keys specified</li>
+        <li>📝 <strong>Data types</strong> - each column has a specific data type</li>
+        <li>🔗 <strong>Relationships explicit</strong> - shown through foreign keys</li>
+        <li>💻 <strong>DBMS-specific</strong> - designed for relational databases</li>
+    </ul>
+    
+    <h2>Example: School Library System (Logical View)</h2>
+    <div class="schema-layer" data-layer="LOGICAL">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="entity-box">
+                <div class="entity-header">Students</div>
+                <div class="attribute"><span class="pk">PK: StudentID</span> (INT)</div>
+                <div class="attribute">Name (VARCHAR)</div>
+                <div class="attribute">Email (VARCHAR)</div>
+                <div class="attribute">GradeLevel (INT)</div>
+            </div>
+            
+            <div class="entity-box">
+                <div class="entity-header">Books</div>
+                <div class="attribute"><span class="pk">PK: ISBN</span> (VARCHAR)</div>
+                <div class="attribute">Title (VARCHAR)</div>
+                <div class="attribute"><span class="fk">FK: AuthorID</span> (INT)</div>
+                <div class="attribute">PublishYear (INT)</div>
+            </div>
+            
+            <div class="entity-box">
+                <div class="entity-header">Authors</div>
+                <div class="attribute"><span class="pk">PK: AuthorID</span> (INT)</div>
+                <div class="attribute">Name (VARCHAR)</div>
+                <div class="attribute">Country (VARCHAR)</div>
+            </div>
+            
+            <div class="entity-box">
+                <div class="entity-header">Borrowings</div>
+                <div class="attribute"><span class="pk">PK: BorrowID</span> (INT)</div>
+                <div class="attribute"><span class="fk">FK: StudentID</span> (INT)</div>
+                <div class="attribute"><span class="fk">FK: ISBN</span> (VARCHAR)</div>
+                <div class="attribute">BorrowDate (DATE)</div>
+                <div class="attribute">ReturnDate (DATE)</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="note">
+        <strong>🎯 Focus:</strong> Now we specify exact table structures, column names, data types, and how tables link through keys!
+    </div>
+    
+    <div class="example">
+        <h3>Conceptual → Logical Transformation:</h3>
+        <p>✓ Entities → Tables</p>
+        <p>✓ Attributes → Columns with data types</p>
+        <p>✓ Relationships → Foreign keys</p>
+        <p>✓ Many-to-Many → Junction table (Borrowings)</p>
+    </div>
+    
+    <div class="page-number">Page 3</div>
+</div>
+
+<!-- PAGE 4: Physical Schema -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>💾 Physical Schema</h1>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p><span class="key-term">Physical Schema:</span> Describes <span class="highlight">how data is actually stored</span> on disk - file structures, indexes, storage allocation, and optimization strategies.</p>
+    </div>
+    
+    <h3>Key Characteristics:</h3>
+    <ul>
+        <li>🗄️ <strong>Storage-focused</strong> - file organization and disk allocation</li>
+        <li>⚡ <strong>Performance-oriented</strong> - indexes for fast queries</li>
+        <li>🔧 <strong>DBMS-specific</strong> - varies by database system (MySQL, Oracle, etc.)</li>
+        <li>📈 <strong>Optimization details</strong> - clustering, partitioning, compression</li>
+    </ul>
+    
+    <h2>Example: Physical Implementation</h2>
+    <div class="schema-layer" data-layer="PHYSICAL">
+        <h3 style="margin-top: 0;">Storage Specifications:</h3>
+        
+        <div class="box">
+            <h4 style="color: #2980b9; margin-bottom: 10px;">Students Table</h4>
+            <p>📁 File: <code>students.ibd</code></p>
+            <p>📊 Storage Engine: InnoDB</p>
+            <p>🔍 Indexes:</p>
+            <ul style="margin-left: 40px;">
+                <li>PRIMARY INDEX on StudentID (B-Tree)</li>
+                <li>SECONDARY INDEX on Email (Hash)</li>
+            </ul>
+            <p>💾 Row Format: COMPACT</p>
+            <p>📏 Tablespace: 2MB allocated, 256KB used</p>
+        </div>
+        
+        <div class="box">
+            <h4 style="color: #2980b9; margin-bottom: 10px;">Books Table</h4>
+            <p>📁 File: <code>books.ibd</code></p>
+            <p>📊 Storage Engine: InnoDB</p>
+            <p>🔍 Indexes:</p>
+            <ul style="margin-left: 40px;">
+                <li>PRIMARY INDEX on ISBN (B-Tree)</li>
+                <li>FOREIGN KEY INDEX on AuthorID</li>
+                <li>FULL-TEXT INDEX on Title</li>
+            </ul>
+            <p>💾 Row Format: DYNAMIC (for variable-length data)</p>
+            <p>📏 Tablespace: 5MB allocated, 1.2MB used</p>
+        </div>
+    </div>
+    
+    <div class="note">
+        <strong>🎯 Focus:</strong> This level deals with actual file storage, index structures, and performance optimization - hidden from users!
+    </div>
+    
+    <div class="warning">
+        <strong>⚠️ Important:</strong> Physical schema changes can improve performance without affecting logical schema or application code!
+    </div>
+    
+    <div class="page-number">Page 4</div>
+</div>
+
+<!-- PAGE 5: ERD Introduction -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📊 Entity Relationship Diagrams</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">A3.2.2 - Constructing ERDs</p>
+    
+    <h2>What is an ERD?</h2>
+    <div class="box">
+        <p><span class="key-term">ERD (Entity Relationship Diagram):</span> A visual representation of entities, their attributes, and the relationships between them.</p>
+        <p>It's like a <span class="highlight">blueprint</span> showing how different parts of your database connect! 🗺️</p>
+    </div>
+    
+    <h2>ERD Components</h2>
+    
+    <div class="diagram">
+        <h3>1️⃣ Entity (Rectangle)</h3>
+        <svg viewBox="0 0 300 100">
+            <rect x="75" y="25" width="150" height="50" fill="#e8f5e9" stroke="#27ae60" stroke-width="3"/>
+            <text x="150" y="55" text-anchor="middle" font-size="20" font-weight="bold">STUDENT</text>
+        </svg>
+        <p style="text-align: center;">Represents a real-world object or concept</p>
+    </div>
+    
+    <div class="diagram">
+        <h3>2️⃣ Attribute (Oval)</h3>
+        <svg viewBox="0 0 300 120">
+            <ellipse cx="150" cy="60" rx="80" ry="30" fill="#fff3cd" stroke="#ffc107" stroke-width="2"/>
+            <text x="150" y="68" text-anchor="middle" font-size="18">StudentID</text>
+        </svg>
+        <p style="text-align: center;">Properties or characteristics of an entity</p>
+    </div>
+    
+    <div class="diagram">
+        <h3>3️⃣ Relationship (Diamond)</h3>
+        <svg viewBox="0 0 300 120">
+            <path d="M 150 20 L 230 60 L 150 100 L 70 60 Z" fill="#e3f2fd" stroke="#2196f3" stroke-width="3"/>
+            <text x="150" y="65" text-anchor="middle" font-size="16" font-weight="bold">enrolls in</text>
+        </svg>
+        <p style="text-align: center;">Shows how entities are connected</p>
+    </div>
+    
+    <div class="diagram">
+        <h3>4️⃣ Cardinality Notation</h3>
+        <table style="margin-top: 10px;">
+            <tr>
+                <th>Notation</th>
+                <th>Meaning</th>
+                <th>Example</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Exactly one</td>
+                <td>One student, one ID</td>
+            </tr>
+            <tr>
+                <td>M or N</td>
+                <td>Many (more than one)</td>
+                <td>Many students in a course</td>
+            </tr>
+            <tr>
+                <td>0..1</td>
+                <td>Zero or one</td>
+                <td>Optional relationship</td>
+            </tr>
+            <tr>
+                <td>1..*</td>
+                <td>One or more</td>
+                <td>At least one required</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px;">
+        <button class="btn" onclick="document.getElementById('erd-practice').scrollIntoView({behavior: 'smooth'})">🎯 Go to ERD Practice Questions</button>
+    </div>
+    
+    <div class="page-number">Page 5</div>
+</div>
+
+<!-- PAGE 6: ERD Construction Example -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🏗️ Constructing an ERD</h1>
+    
+    <h2>Scenario: Online Course Platform</h2>
+    <div class="example">
+        <p><strong>Requirements:</strong></p>
+        <ul>
+            <li>Students enroll in courses</li>
+            <li>Each course is taught by one instructor</li>
+            <li>Instructors can teach multiple courses</li>
+            <li>Students can enroll in multiple courses</li>
+            <li>Track enrollment date and grade</li>
+        </ul>
+    </div>
+    
+    <h2>Step-by-Step ERD Construction:</h2>
+    
+    <div class="diagram">
+        <h3>Complete ERD with Attributes:</h3>
+        <svg viewBox="0 0 700 580" style="width: 100%; height: 600px;">
+            <!-- Student Entity with Attributes -->
+            <rect x="50" y="220" width="130" height="70" fill="#e8f5e9" stroke="#27ae60" stroke-width="3" rx="5"/>
+            <text x="115" y="255" text-anchor="middle" font-size="20" font-weight="bold">STUDENT</text>
+            
+            <!-- Student Attributes -->
+            <ellipse cx="60" cy="160" rx="55" ry="22" fill="#fff3cd" stroke="#ffc107" stroke-width="2"/>
+            <text x="60" y="165" text-anchor="middle" font-size="13">StudentID</text>
+            <line x1="80" y1="180" x2="100" y2="220" stroke="#34495e" stroke-width="2"/>
+            
+            <ellipse cx="150" cy="160" rx="40" ry="22" fill="#fff3cd" stroke="#ffc107" stroke-width="2"/>
+            <text x="150" y="165" text-anchor="middle" font-size="13">Name</text>
+            <line x1="140" y1="180" x2="130" y2="220" stroke="#34495e" stroke-width="2"/>
+            
+            <ellipse cx="115" cy="330" rx="35" ry="22" fill="#fff3cd" stroke="#ffc107" stroke-width="2"/>
+            <text x="115" y="335" text-anchor="middle" font-size="13">Email</text>
+            <line x1="115" y1="308" x2="115" y2="290" stroke="#34495e" stroke-width="2"/>
+            
+            <!-- Enrolls Relationship (Diamond) -->
+            <path d="M 305 255 L 355 255 L 330 220 Z" fill="#e3f2fd" stroke="#2196f3" stroke-width="3"/>
+            <path d="M 305 255 L 355 255 L 330 290 Z" fill="#e3f2fd" stroke="#2196f3" stroke-width="3"/>
+            <text x="330" y="260" text-anchor="middle" font-size="14" font-weight="bold">enrolls</text>
+            
+            <!-- Lines connecting Student to Enrolls -->
+            <line x1="180" y1="255" x2="305" y2="255" stroke="#34495e" stroke-width="2"/>
+            <text x="230" y="245" text-anchor="middle" font-size="18" font-weight="bold" fill="#c0392b">M</text>
+            
+            <!-- Enrollment Attributes on Relationship -->
+            <ellipse cx="330" cy="350" rx="60" ry="22" fill="#ffe5e5" stroke="#e74c3c" stroke-width="2"/>
+            <text x="330" y="355" text-anchor="middle" font-size="13">EnrollDate</text>
+            <line x1="330" y1="328" x2="330" y2="290" stroke="#34495e" stroke-width="1.5"/>
+            
+            <ellipse cx="410" cy="350" rx="38" ry="22" fill="#ffe5e5" stroke="#e74c3c" stroke-width="2"/>
+            <text x="410" y="355" text-anchor="middle" font-size="13">Grade</text>
+            <line x1="360" y1="280" x2="390" y2="328" stroke="#34495e" stroke-width="1.5"/>
+            
+            <!-- Course Entity with Attributes -->
+            <rect x="465" y="220" width="130" height="70" fill="#e8f5e9" stroke="#27ae60" stroke-width="3" rx="5"/>
+            <text x="530" y="255" text-anchor="middle" font-size="20" font-weight="bold">COURSE</text>
+            
+            <!-- Lines connecting Enrolls to Course -->
+            <line x1="355" y1="255" x2="465" y2="255" stroke="#34495e" stroke-width="2"/>
+            <text x="405" y="245" text-anchor="middle" font-size="18" font-weight="bold" fill="#c0392b">N</text>
+            
+            <!-- Course Attributes -->
+            <ellipse cx="480" cy="160" rx="50" ry="22" fill="#fff3cd" stroke="#ffc107" stroke-width="2"/>
+            <text x="480" y="165" text-anchor="middle" font-size="13">CourseID</text>
+            <line x1="500" y1="180" x2="510" y2="220" stroke="#34495e" stroke-width="2"/>
+            
+            <ellipse cx="580" cy="160" rx="60" ry="22" fill="#fff3cd" stroke="#ffc107" stroke-width="2"/>
+            <text x="580" y="165" text-anchor="middle" font-size="13">CourseName</text>
+            <line x1="560" y1="180" x2="550" y2="220" stroke="#34495e" stroke-width="2"/>
+            
+            <!-- Teaches Relationship (Diamond) -->
+            <path d="M 505 405 L 555 405 L 530 370 Z" fill="#e3f2fd" stroke="#2196f3" stroke-width="3"/>
+            <path d="M 505 405 L 555 405 L 530 440 Z" fill="#e3f2fd" stroke="#2196f3" stroke-width="3"/>
+            <text x="530" y="410" text-anchor="middle" font-size="14" font-weight="bold">teaches</text>
+            
+            <!-- Lines connecting Course to Teaches -->
+            <line x1="530" y1="290" x2="530" y2="370" stroke="#34495e" stroke-width="2"/>
+            <text x="560" y="330" text-anchor="middle" font-size="18" font-weight="bold" fill="#c0392b">N</text>
+            
+            <!-- Instructor Entity with Attributes -->
+            <rect x="465" y="485" width="130" height="70" fill="#e8f5e9" stroke="#27ae60" stroke-width="3" rx="5"/>
+            <text x="530" y="515" text-anchor="middle" font-size="18" font-weight="bold">INSTRUCTOR</text>
+            <text x="530" y="535" text-anchor="middle" font-size="13">InstructorID</text>
+            
+            <!-- Lines connecting Teaches to Instructor -->
+            <line x1="530" y1="440" x2="530" y2="485" stroke="#34495e" stroke-width="2"/>
+            <text x="560" y="465" text-anchor="middle" font-size="18" font-weight="bold" fill="#c0392b">1</text>
+        </svg>
+    </div>
+    
+    <div style="margin-top: 15px; padding: 12px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #3498db;">
+        <p style="margin: 5px 0; font-size: 18px;"><strong>📖 Reading this ERD:</strong></p>
+        <p style="margin: 5px 0;">• <strong>Green Rectangles</strong> = Entities (Student, Course, Instructor)</p>
+        <p style="margin: 5px 0;">• <strong>Yellow Ovals</strong> = Attributes of entities</p>
+        <p style="margin: 5px 0;">• <strong>Blue Diamonds</strong> = Relationships (enrolls, teaches)</p>
+        <p style="margin: 5px 0;">• <strong>Red Ovals</strong> = Attributes of the enrolls relationship</p>
+        <p style="margin: 5px 0;">• <strong>M:N</strong> = Many students can enroll in many courses</p>
+        <p style="margin: 5px 0;">• <strong>N:1</strong> = Many courses can be taught by one instructor</p>
+    </div>
+    
+    <div class="note">
+        <strong>🔍 Key Points:</strong>
+        <ul>
+            <li><strong>M:N</strong> between Student and Course (many-to-many)</li>
+            <li><strong>Enrollment attributes</strong> shown on the relationship (EnrollDate, Grade)</li>
+            <li><strong>1:N</strong> between Instructor and Course (one-to-many)</li>
+        </ul>
+    </div>
+    
+    <div class="page-number">Page 6</div>
+</div>
+
+<!-- PAGE 6.5: Interactive ERD Practice -->
+<div class="page" id="erd-practice">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🎯 ERD Practice Questions</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">Auto-graded practice!</p>
+    
+    <div class="interactive-area">
+        <h2 style="color: #2980b9; margin-top: 0;">Question 1: Cardinality</h2>
+        <p><strong>Scenario:</strong> A hospital where patients have multiple appointments, but each appointment is with exactly one doctor.</p>
+        <p>What is the cardinality between <strong>Patient</strong> and <strong>Appointment</strong>?</p>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q1" value="a"> 1:1 (One-to-One)
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q1" value="b"> 1:M (One-to-Many)
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q1" value="c"> M:N (Many-to-Many)
+            </label>
+        </div>
+        
+        <button class="btn btn-success" onclick="checkERDQuestion(1, 'b')">Check Answer</button>
+        <div id="q1-feedback" class="feedback"></div>
+    </div>
+    
+    <div class="interactive-area" style="margin-top: 20px;">
+        <h2 style="color: #2980b9; margin-top: 0;">Question 2: ERD Symbols</h2>
+        <p>Which symbol represents an <strong>ENTITY</strong> in an ERD?</p>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q2" value="a"> Rectangle
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q2" value="b"> Oval
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q2" value="c"> Diamond
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q2" value="d"> Circle
+            </label>
+        </div>
+        
+        <button class="btn btn-success" onclick="checkERDQuestion(2, 'a')">Check Answer</button>
+        <div id="q2-feedback" class="feedback"></div>
+    </div>
+    
+    <div class="interactive-area" style="margin-top: 20px;">
+        <h2 style="color: #2980b9; margin-top: 0;">Question 3: Real-World Relationship</h2>
+        <p>Students can enroll in many courses, and each course can have many students. What type of relationship?</p>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q3" value="a"> 1:1
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q3" value="b"> 1:M
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="q3" value="c"> M:N
+            </label>
+        </div>
+        
+        <button class="btn btn-success" onclick="checkERDQuestion(3, 'c')">Check Answer</button>
+        <div id="q3-feedback" class="feedback"></div>
+    </div>
+    
+    <div class="note" style="margin-top: 20px;">
+        <strong>💡 Tip:</strong> For M:N relationships, you always need a junction table!
+    </div>
+    
+    <div class="page-number">Page 6.5</div>
+</div>
+
+<!-- Continue with more pages... Due to length, I'll create the remaining pages in the next part -->
+
+<!-- PAGE 7: Data Types -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📝 Data Types in Databases</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">A3.2.3 - String, Numeric, and Date/Time Types</p>
+    
+    <h2>Why Data Types Matter?</h2>
+    <div class="box">
+        <p>Data types define what kind of data can be stored in each column and how much space it takes!</p>
+        <p>✓ <span class="highlight">Ensures data integrity</span> (can't put text in a number field)</p>
+        <p>✓ <span class="highlight">Optimizes storage</span> (uses only necessary space)</p>
+        <p>✓ <span class="highlight">Enables operations</span> (math on numbers, sorting dates correctly)</p>
+    </div>
+    
+    <h2>1️⃣ String Data Types</h2>
+    <div class="diagram">
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Max Size</th>
+                <th>Use Case</th>
+            </tr>
+            <tr>
+                <td><strong>CHAR(n)</strong></td>
+                <td>Fixed-length text</td>
+                <td>255 chars</td>
+                <td>Country codes (US, UK)</td>
+            </tr>
+            <tr>
+                <td><strong>VARCHAR(n)</strong></td>
+                <td>Variable-length text</td>
+                <td>65,535 chars</td>
+                <td>Names, emails, addresses</td>
+            </tr>
+            <tr>
+                <td><strong>TEXT</strong></td>
+                <td>Large text blocks</td>
+                <td>65,535 chars</td>
+                <td>Descriptions, comments</td>
+            </tr>
+            <tr>
+                <td><strong>LONGTEXT</strong></td>
+                <td>Very large text</td>
+                <td>4 GB</td>
+                <td>Articles, documents</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="example">
+        <h3>Examples:</h3>
+        <p><code>Name VARCHAR(100)</code> - Student name, up to 100 characters</p>
+        <p><code>CountryCode CHAR(2)</code> - Always 2 letters (US, GB, FR)</p>
+        <p><code>Description TEXT</code> - Long product description</p>
+    </div>
+    
+    <h2>2️⃣ Numeric Data Types</h2>
+    <div class="diagram">
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Range</th>
+                <th>Use Case</th>
+            </tr>
+            <tr>
+                <td><strong>INT</strong></td>
+                <td>Whole numbers</td>
+                <td>-2 billion to +2 billion</td>
+                <td>IDs, counts, ages</td>
+            </tr>
+            <tr>
+                <td><strong>SMALLINT</strong></td>
+                <td>Small whole numbers</td>
+                <td>-32,768 to 32,767</td>
+                <td>Age, quantity</td>
+            </tr>
+            <tr>
+                <td><strong>DECIMAL(p,s)</strong></td>
+                <td>Exact decimal</td>
+                <td>p=precision, s=scale</td>
+                <td>Money, prices</td>
+            </tr>
+            <tr>
+                <td><strong>FLOAT</strong></td>
+                <td>Approximate decimal</td>
+                <td>7 decimal digits</td>
+                <td>Scientific data</td>
+            </tr>
+            <tr>
+                <td><strong>DOUBLE</strong></td>
+                <td>Large approximate decimal</td>
+                <td>15 decimal digits</td>
+                <td>Precise calculations</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="example">
+        <h3>Examples:</h3>
+        <p><code>StudentID INT</code> - Unique integer identifier</p>
+        <p><code>Price DECIMAL(10,2)</code> - Price with 2 decimal places (e.g., 99.99)</p>
+        <p><code>Age SMALLINT</code> - Person's age (0-150)</p>
+    </div>
+    
+    <div class="page-number">Page 7</div>
+</div>
+
+<!-- PAGE 8: Date/Time Types & Table Construction -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📅 Date/Time Data Types</h1>
+    
+    <div class="diagram">
+        <table>
+            <tr>
+                <th>Type</th>
+                <th>Format</th>
+                <th>Range</th>
+                <th>Use Case</th>
+            </tr>
+            <tr>
+                <td><strong>DATE</strong></td>
+                <td>YYYY-MM-DD</td>
+                <td>1000-01-01 to 9999-12-31</td>
+                <td>Birth date, hire date</td>
+            </tr>
+            <tr>
+                <td><strong>TIME</strong></td>
+                <td>HH:MM:SS</td>
+                <td>-838:59:59 to 838:59:59</td>
+                <td>Class time, duration</td>
+            </tr>
+            <tr>
+                <td><strong>DATETIME</strong></td>
+                <td>YYYY-MM-DD HH:MM:SS</td>
+                <td>1000-01-01 to 9999-12-31</td>
+                <td>Timestamp of events</td>
+            </tr>
+            <tr>
+                <td><strong>TIMESTAMP</strong></td>
+                <td>YYYY-MM-DD HH:MM:SS</td>
+                <td>1970-01-01 to 2038-01-19</td>
+                <td>Auto-tracking changes</td>
+            </tr>
+            <tr>
+                <td><strong>YEAR</strong></td>
+                <td>YYYY</td>
+                <td>1901 to 2155</td>
+                <td>Graduation year</td>
+            </tr>
+        </table>
+    </div>
+    
+    <div class="example">
+        <h3>Examples:</h3>
+        <p><code>BirthDate DATE</code> - Store: '2005-03-15'</p>
+        <p><code>LastLogin DATETIME</code> - Store: '2024-02-16 14:30:00'</p>
+        <p><code>CreatedAt TIMESTAMP</code> - Automatically updates</p>
+    </div>
+    
+    <h2>🏗️ Constructing Database Tables</h2>
+    <p style="font-size: 18px; color: #7f8c8d;">A3.2.4 - Creating Tables with Proper Data Types</p>
+    
+    <div class="box">
+        <h3>SQL CREATE TABLE Syntax:</h3>
+        <pre style="background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 8px; overflow-x: auto; font-family: 'Courier New', monospace; font-size: 16px;">
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    Email VARCHAR(100) UNIQUE,
+    DateOfBirth DATE,
+    GradeLevel SMALLINT,
+    GPA DECIMAL(3,2),
+    EnrollmentDate DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+        </pre>
+    </div>
+    
+    <div class="note">
+        <strong>🔑 Key Constraints:</strong>
+        <ul>
+            <li><strong>PRIMARY KEY</strong> - Unique identifier, cannot be NULL</li>
+            <li><strong>NOT NULL</strong> - Field must have a value</li>
+            <li><strong>UNIQUE</strong> - No duplicate values allowed</li>
+            <li><strong>DEFAULT</strong> - Automatic value if none provided</li>
+            <li><strong>FOREIGN KEY</strong> - Links to another table</li>
+        </ul>
+    </div>
+    
+    <div class="page-number">Page 8</div>
+</div>
+
+<!-- PAGE 9: Normalization Introduction -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🎯 Database Normalization</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">A3.2.5 - Understanding Normal Forms</p>
+    
+    <h2>What is Normalization?</h2>
+    <div class="box">
+        <p><span class="key-term">Normalization:</span> The process of organizing database tables to <span class="highlight">reduce redundancy</span> and <span class="highlight">improve data integrity</span>.</p>
+        <p style="margin-top: 10px;">Think of it as <strong>tidying up</strong> your database! 🧹</p>
+    </div>
+    
+    <h2>Why Normalize?</h2>
+    <div class="diagram">
+        <svg viewBox="0 0 700 300">
+            <!-- Problem -->
+            <rect x="50" y="50" width="250" height="200" fill="#ffe5e5" stroke="#e74c3c" stroke-width="3" rx="10"/>
+            <text x="175" y="80" text-anchor="middle" font-size="20" font-weight="bold" fill="#c0392b">❌ Unnormalized</text>
+            <text x="175" y="110" text-anchor="middle" font-size="16">• Data Redundancy</text>
+            <text x="175" y="140" text-anchor="middle" font-size="16">• Update Anomalies</text>
+            <text x="175" y="170" text-anchor="middle" font-size="16">• Insert Anomalies</text>
+            <text x="175" y="200" text-anchor="middle" font-size="16">• Delete Anomalies</text>
+            <text x="175" y="230" text-anchor="middle" font-size="16">• Wasted Storage</text>
+            
+            <!-- Arrow -->
+            <path d="M 310 150 L 380 150" stroke="#2c3e50" stroke-width="4" marker-end="url(#arrow2)"/>
+            <text x="345" y="140" text-anchor="middle" font-size="18" font-weight="bold">Normalize</text>
+            
+            <!-- Solution -->
+            <rect x="390" y="50" width="260" height="200" fill="#d4edda" stroke="#27ae60" stroke-width="3" rx="10"/>
+            <text x="520" y="80" text-anchor="middle" font-size="20" font-weight="bold" fill="#229954">✓ Normalized</text>
+            <text x="520" y="110" text-anchor="middle" font-size="16">• No Redundancy</text>
+            <text x="520" y="140" text-anchor="middle" font-size="16">• Data Integrity</text>
+            <text x="520" y="170" text-anchor="middle" font-size="16">• Easy Updates</text>
+            <text x="520" y="200" text-anchor="middle" font-size="16">• Efficient Storage</text>
+            <text x="520" y="230" text-anchor="middle" font-size="16">• Logical Structure</text>
+            
+            <defs>
+                <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#2c3e50"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+    <h2>The Normal Forms Journey</h2>
+    <div class="diagram">
+        <svg viewBox="0 0 700 200">
+            <!-- 1NF -->
+            <rect x="50" y="50" width="140" height="100" fill="#e8f5e9" stroke="#27ae60" stroke-width="3" rx="8"/>
+            <text x="120" y="80" text-anchor="middle" font-size="22" font-weight="bold">1NF</text>
+            <text x="120" y="105" text-anchor="middle" font-size="14">Atomic</text>
+            <text x="120" y="125" text-anchor="middle" font-size="14">Values</text>
+            
+            <path d="M 200 100 L 240 100" stroke="#34495e" stroke-width="3" marker-end="url(#arrow3)"/>
+            
+            <!-- 2NF -->
+            <rect x="250" y="50" width="140" height="100" fill="#fff3e0" stroke="#ff9800" stroke-width="3" rx="8"/>
+            <text x="320" y="80" text-anchor="middle" font-size="22" font-weight="bold">2NF</text>
+            <text x="320" y="105" text-anchor="middle" font-size="14">No Partial</text>
+            <text x="320" y="125" text-anchor="middle" font-size="14">Dependencies</text>
+            
+            <path d="M 400 100 L 440 100" stroke="#34495e" stroke-width="3" marker-end="url(#arrow3)"/>
+            
+            <!-- 3NF -->
+            <rect x="450" y="50" width="140" height="100" fill="#e3f2fd" stroke="#2196f3" stroke-width="3" rx="8"/>
+            <text x="520" y="80" text-anchor="middle" font-size="22" font-weight="bold">3NF</text>
+            <text x="520" y="105" text-anchor="middle" font-size="14">No Transitive</text>
+            <text x="520" y="125" text-anchor="middle" font-size="14">Dependencies</text>
+            
+            <defs>
+                <marker id="arrow3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#34495e"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+    <div class="warning">
+        <strong>📌 Important:</strong> Each normal form builds on the previous one. To be in 3NF, you must first be in 2NF, which requires being in 1NF!
+    </div>
+    
+    <div class="page-number">Page 9</div>
+</div>
+
+<!-- PAGE 10: First Normal Form (1NF) -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>1️⃣ First Normal Form (1NF)</h1>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p>A table is in <span class="key-term">1NF</span> if:</p>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+            <li>✓ All values are <span class="highlight">atomic</span> (single, indivisible values)</li>
+            <li>✓ No <span class="highlight">repeating groups</span> or arrays</li>
+            <li>✓ Each column contains values of a <span class="highlight">single type</span></li>
+            <li>✓ Each column has a <span class="highlight">unique name</span></li>
+            <li>✓ Order of rows doesn't matter</li>
+        </ul>
+    </div>
+    
+    <h2>❌ Violating 1NF</h2>
+    <div class="example">
+        <h3>Problem: Multiple values in one cell</h3>
+        <table>
+            <tr>
+                <th>StudentID</th>
+                <th>Name</th>
+                <th>PhoneNumbers</th>
+                <th>Courses</th>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>Alice</td>
+                <td style="background: #ffe5e5;">555-1234, 555-5678</td>
+                <td style="background: #ffe5e5;">Math, Physics, Chemistry</td>
+            </tr>
+            <tr>
+                <td>102</td>
+                <td>Bob</td>
+                <td style="background: #ffe5e5;">555-9999</td>
+                <td style="background: #ffe5e5;">English, History</td>
+            </tr>
+        </table>
+        <p style="color: #e74c3c; font-weight: bold; margin-top: 10px;">❌ NOT in 1NF - Multiple values in PhoneNumbers and Courses columns!</p>
+    </div>
+    
+    <h2>✅ Converting to 1NF</h2>
+    <div class="example">
+        <h3>Solution: One value per cell</h3>
+        <table>
+            <tr>
+                <th>StudentID</th>
+                <th>Name</th>
+                <th>PhoneNumber</th>
+                <th>Course</th>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>Alice</td>
+                <td>555-1234</td>
+                <td>Math</td>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>Alice</td>
+                <td>555-1234</td>
+                <td>Physics</td>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>Alice</td>
+                <td>555-1234</td>
+                <td>Chemistry</td>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>Alice</td>
+                <td>555-5678</td>
+                <td>Math</td>
+            </tr>
+            <tr>
+                <td>102</td>
+                <td>Bob</td>
+                <td>555-9999</td>
+                <td>English</td>
+            </tr>
+            <tr>
+                <td>102</td>
+                <td>Bob</td>
+                <td>555-9999</td>
+                <td>History</td>
+            </tr>
+        </table>
+        <p style="color: #27ae60; font-weight: bold; margin-top: 10px;">✓ Now in 1NF - Each cell contains only ONE value!</p>
+    </div>
+    
+    <div class="note">
+        <strong>⚡ Key Point:</strong> Notice we now have more rows, but each cell has exactly ONE atomic value. This is the foundation for all further normalization!
+    </div>
+    
+    <div class="page-number">Page 10</div>
+</div>
+
+<!-- PAGE 11: Second Normal Form (2NF) -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>2️⃣ Second Normal Form (2NF)</h1>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p>A table is in <span class="key-term">2NF</span> if:</p>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+            <li>✓ It is already in <span class="highlight">1NF</span></li>
+            <li>✓ All non-key attributes are <span class="highlight">fully dependent</span> on the PRIMARY KEY</li>
+            <li>✓ No <span class="highlight">partial dependencies</span> exist</li>
+        </ul>
+    </div>
+    
+    <div class="box" style="background: #fff3cd;">
+        <p><strong>🤔 What's a Partial Dependency?</strong></p>
+        <p>When a non-key attribute depends on only <strong>part</strong> of a composite primary key, not the whole key!</p>
+        
+        <div style="margin-top: 15px; padding: 12px; background: white; border-radius: 8px; border-left: 4px solid #e67e22;">
+            <p><strong>📚 Step-by-Step Example:</strong></p>
+            <p style="margin: 8px 0;">Imagine a table with composite PK: <span style="background: #f39c12; color: white; padding: 2px 6px; border-radius: 3px;">(StudentID, CourseID)</span></p>
+            
+            <p style="margin: 8px 0;"><strong>Question:</strong> What determines StudentName?</p>
+            <ul style="margin-left: 25px; margin-top: 5px;">
+                <li>Do you need <strong>both</strong> StudentID AND CourseID? <strong>NO!</strong></li>
+                <li>StudentName depends on <strong>StudentID alone</strong></li>
+                <li>CourseID is irrelevant to finding the student's name</li>
+            </ul>
+            
+            <p style="margin: 12px 0 8px 0;"><strong>This is a PARTIAL dependency:</strong></p>
+            <p style="background: #ffe5e5; padding: 8px; border-radius: 5px; border-left: 3px solid #e74c3c;">
+                StudentName depends on <strong>PART</strong> of the key (StudentID) instead of the <strong>WHOLE</strong> key (StudentID + CourseID)
+            </p>
+            
+            <p style="margin: 12px 0 8px 0;"><strong>Contrast with Grade:</strong></p>
+            <p style="background: #d4edda; padding: 8px; border-radius: 5px; border-left: 3px solid #28a745;">
+                Grade depends on <strong>BOTH</strong> StudentID AND CourseID (you need to know which student AND which course to find the grade) ✓ This is FULL dependency!
+            </p>
+        </div>
+    </div>
+    
+    <h2>❌ Violating 2NF</h2>
+    <div class="example">
+        <h3>Problem: Partial Dependency</h3>
+        <table>
+            <tr>
+                <th colspan="2" style="background: #f39c12;">Composite Primary Key</th>
+                <th colspan="2">Non-Key Attributes</th>
+            </tr>
+            <tr>
+                <th style="background: #f39c12;">StudentID</th>
+                <th style="background: #f39c12;">CourseID</th>
+                <th>StudentName</th>
+                <th>Grade</th>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>CS101</td>
+                <td style="background: #ffe5e5;">Alice</td>
+                <td>A</td>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>MATH201</td>
+                <td style="background: #ffe5e5;">Alice</td>
+                <td>B+</td>
+            </tr>
+            <tr>
+                <td>102</td>
+                <td>CS101</td>
+                <td style="background: #ffe5e5;">Bob</td>
+                <td>A-</td>
+            </tr>
+        </table>
+        <p style="margin-top: 15px;"><strong>Problem:</strong></p>
+        <p>• <span style="background: #ffe5e5; padding: 2px 5px;">StudentName</span> depends ONLY on <code>StudentID</code>, not on the full key <code>(StudentID, CourseID)</code></p>
+        <p>• This creates redundancy - "Alice" is repeated multiple times!</p>
+        <p style="color: #e74c3c; font-weight: bold;">❌ NOT in 2NF - Partial dependency exists!</p>
+    </div>
+    
+    <h2>✅ Converting to 2NF</h2>
+    <div class="example">
+        <h3>Solution: Split into separate tables</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+            <div>
+                <h4 style="text-align: center; color: #27ae60;">Students Table</h4>
+                <table>
+                    <tr>
+                        <th style="background: #f39c12;">StudentID</th>
+                        <th>StudentName</th>
+                    </tr>
+                    <tr>
+                        <td>101</td>
+                        <td>Alice</td>
+                    </tr>
+                    <tr>
+                        <td>102</td>
+                        <td>Bob</td>
+                    </tr>
+                </table>
+                <p style="font-size: 14px; margin-top: 5px;">✓ StudentName depends on whole PK</p>
+            </div>
+            
+            <div>
+                <h4 style="text-align: center; color: #27ae60;">Enrollments Table</h4>
+                <table>
+                    <tr>
+                        <th style="background: #f39c12;">StudentID</th>
+                        <th style="background: #f39c12;">CourseID</th>
+                        <th>Grade</th>
+                    </tr>
+                    <tr>
+                        <td>101</td>
+                        <td>CS101</td>
+                        <td>A</td>
+                    </tr>
+                    <tr>
+                        <td>101</td>
+                        <td>MATH201</td>
+                        <td>B+</td>
+                    </tr>
+                    <tr>
+                        <td>102</td>
+                        <td>CS101</td>
+                        <td>A-</td>
+                    </tr>
+                </table>
+                <p style="font-size: 14px; margin-top: 5px;">✓ Grade depends on whole PK</p>
+            </div>
+        </div>
+        
+        <p style="color: #27ae60; font-weight: bold; margin-top: 15px;">✓ Now in 2NF - No partial dependencies!</p>
+    </div>
+    
+    <div class="page-number">Page 11</div>
+</div>
+
+<!-- PAGE 12: Third Normal Form (3NF) -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>3️⃣ Third Normal Form (3NF)</h1>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p>A table is in <span class="key-term">3NF</span> if:</p>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+            <li>✓ It is already in <span class="highlight">2NF</span></li>
+            <li>✓ No <span class="highlight">transitive dependencies</span> exist</li>
+            <li>✓ All non-key attributes depend <span class="highlight">ONLY</span> on the primary key</li>
+        </ul>
+    </div>
+    
+    <div class="box" style="background: #fff3cd;">
+        <p><strong>🤔 What's a Transitive Dependency?</strong></p>
+        <p>When attribute A → attribute B → attribute C</p>
+        <p>If you can determine C from B, and B from A, then C depends on A <strong>indirectly</strong> (transitively)!</p>
+        <p style="margin-top: 10px;"><code>StudentID → ZipCode → City</code></p>
+        <p style="font-size: 16px;">City depends on StudentID through ZipCode!</p>
+    </div>
+    
+    <h2>❌ Violating 3NF</h2>
+    <div class="example">
+        <h3>Problem: Transitive Dependency</h3>
+        <table>
+            <tr>
+                <th style="background: #f39c12;">StudentID</th>
+                <th>StudentName</th>
+                <th>ZipCode</th>
+                <th style="background: #ffe5e5;">City</th>
+                <th style="background: #ffe5e5;">State</th>
+            </tr>
+            <tr>
+                <td>101</td>
+                <td>Alice</td>
+                <td>10001</td>
+                <td style="background: #ffe5e5;">New York</td>
+                <td style="background: #ffe5e5;">NY</td>
+            </tr>
+            <tr>
+                <td>102</td>
+                <td>Bob</td>
+                <td>90210</td>
+                <td style="background: #ffe5e5;">Beverly Hills</td>
+                <td style="background: #ffe5e5;">CA</td>
+            </tr>
+            <tr>
+                <td>103</td>
+                <td>Carol</td>
+                <td>10001</td>
+                <td style="background: #ffe5e5;">New York</td>
+                <td style="background: #ffe5e5;">NY</td>
+            </tr>
+        </table>
+        
+        <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+            <p><strong>Dependency Chain:</strong></p>
+            <p style="font-size: 18px; text-align: center; margin: 10px 0;">
+                <code>StudentID → ZipCode → City, State</code>
+            </p>
+            <p>• <strong>City</strong> and <strong>State</strong> depend on <strong>ZipCode</strong>, not directly on StudentID!</p>
+            <p>• This creates redundancy when multiple students share a zip code</p>
+        </div>
+        
+        <p style="color: #e74c3c; font-weight: bold; margin-top: 10px;">❌ NOT in 3NF - Transitive dependency exists!</p>
+    </div>
+    
+    <h2>✅ Converting to 3NF</h2>
+    <div class="example">
+        <h3>Solution: Split into separate tables</h3>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+            <div>
+                <h4 style="text-align: center; color: #27ae60;">Students Table</h4>
+                <table>
+                    <tr>
+                        <th style="background: #f39c12;">StudentID</th>
+                        <th>StudentName</th>
+                        <th style="background: #3498db; color: white;">ZipCode (FK)</th>
+                    </tr>
+                    <tr>
+                        <td>101</td>
+                        <td>Alice</td>
+                        <td>10001</td>
+                    </tr>
+                    <tr>
+                        <td>102</td>
+                        <td>Bob</td>
+                        <td>90210</td>
+                    </tr>
+                    <tr>
+                        <td>103</td>
+                        <td>Carol</td>
+                        <td>10001</td>
+                    </tr>
+                </table>
+                <p style="font-size: 14px; margin-top: 5px;">✓ Only direct dependencies on PK</p>
+            </div>
+            
+            <div>
+                <h4 style="text-align: center; color: #27ae60;">ZipCodes Table</h4>
+                <table>
+                    <tr>
+                        <th style="background: #f39c12;">ZipCode</th>
+                        <th>City</th>
+                        <th>State</th>
+                    </tr>
+                    <tr>
+                        <td>10001</td>
+                        <td>New York</td>
+                        <td>NY</td>
+                    </tr>
+                    <tr>
+                        <td>90210</td>
+                        <td>Beverly Hills</td>
+                        <td>CA</td>
+                    </tr>
+                </table>
+                <p style="font-size: 14px; margin-top: 5px;">✓ City/State depend on ZipCode only</p>
+            </div>
+        </div>
+        
+        <p style="color: #27ae60; font-weight: bold; margin-top: 15px;">✓ Now in 3NF - No transitive dependencies!</p>
+    </div>
+    
+    <div class="note">
+        <strong>⚡ Benefits:</strong> "New York" is stored only ONCE instead of being repeated for every student with zip code 10001!
+    </div>
+    
+    <div class="page-number">Page 12</div>
+</div>
+
+<!-- PAGE 13: Normal Forms Comparison -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📊 Normal Forms: Quick Comparison</h1>
+    
+    <div class="nf-comparison">
+        <div class="nf-card">
+            <h4>1NF</h4>
+            <p><strong>Rule:</strong></p>
+            <p>Atomic values only</p>
+            <br>
+            <p><strong>Eliminates:</strong></p>
+            <p>• Repeating groups</p>
+            <p>• Multi-valued attributes</p>
+            <br>
+            <p><strong>Example Fix:</strong></p>
+            <p>"Math, Physics" → Separate rows</p>
+        </div>
+        
+        <div class="nf-card">
+            <h4>2NF</h4>
+            <p><strong>Rule:</strong></p>
+            <p>No partial dependencies</p>
+            <br>
+            <p><strong>Eliminates:</strong></p>
+            <p>• Attributes depending on part of composite key</p>
+            <br>
+            <p><strong>Example Fix:</strong></p>
+            <p>StudentName out of Enrollment table</p>
+        </div>
+        
+        <div class="nf-card">
+            <h4>3NF</h4>
+            <p><strong>Rule:</strong></p>
+            <p>No transitive dependencies</p>
+            <br>
+            <p><strong>Eliminates:</strong></p>
+            <p>• Non-key attributes depending on other non-key attributes</p>
+            <br>
+            <p><strong>Example Fix:</strong></p>
+            <p>City/State → ZipCode table</p>
+        </div>
+    </div>
+    
+    <h2>📋 Normalization Checklist</h2>
+    <div class="box">
+        <table>
+            <tr>
+                <th>Check</th>
+                <th>1NF</th>
+                <th>2NF</th>
+                <th>3NF</th>
+            </tr>
+            <tr>
+                <td>Atomic values?</td>
+                <td style="background: #d4edda;">✓</td>
+                <td style="background: #d4edda;">✓</td>
+                <td style="background: #d4edda;">✓</td>
+            </tr>
+            <tr>
+                <td>No repeating groups?</td>
+                <td style="background: #d4edda;">✓</td>
+                <td style="background: #d4edda;">✓</td>
+                <td style="background: #d4edda;">✓</td>
+            </tr>
+            <tr>
+                <td>No partial dependencies?</td>
+                <td style="background: #f8d7da;">✗</td>
+                <td style="background: #d4edda;">✓</td>
+                <td style="background: #d4edda;">✓</td>
+            </tr>
+            <tr>
+                <td>No transitive dependencies?</td>
+                <td style="background: #f8d7da;">✗</td>
+                <td style="background: #f8d7da;">✗</td>
+                <td style="background: #d4edda;">✓</td>
+            </tr>
+        </table>
+    </div>
+    
+    <h2>🎯 The Normalization Process</h2>
+    <div class="diagram">
+        <svg viewBox="0 0 700 250">
+            <rect x="50" y="50" width="600" height="60" fill="#ffe5e5" stroke="#e74c3c" stroke-width="3" rx="8"/>
+            <text x="350" y="85" text-anchor="middle" font-size="18" font-weight="bold">Unnormalized Data (Messy!)</text>
+            
+            <path d="M 350 120 L 350 160" stroke="#34495e" stroke-width="3" marker-end="url(#arrow4)"/>
+            <text x="380" y="145" font-size="14">Apply 1NF</text>
+            
+            <rect x="50" y="170" width="180" height="50" fill="#e8f5e9" stroke="#27ae60" stroke-width="2" rx="6"/>
+            <text x="140" y="200" text-anchor="middle" font-size="16">1NF Tables</text>
+            
+            <path d="M 240 195 L 280 195" stroke="#34495e" stroke-width="3" marker-end="url(#arrow4)"/>
+            <text x="260" y="185" font-size="12">2NF</text>
+            
+            <rect x="290" y="170" width="180" height="50" fill="#fff3e0" stroke="#ff9800" stroke-width="2" rx="6"/>
+            <text x="380" y="200" text-anchor="middle" font-size="16">2NF Tables</text>
+            
+            <path d="M 480 195 L 520 195" stroke="#34495e" stroke-width="3" marker-end="url(#arrow4)"/>
+            <text x="500" y="185" font-size="12">3NF</text>
+            
+            <rect x="530" y="170" width="120" height="50" fill="#e3f2fd" stroke="#2196f3" stroke-width="2" rx="6"/>
+            <text x="590" y="200" text-anchor="middle" font-size="16">3NF Tables</text>
+            
+            <defs>
+                <marker id="arrow4" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                    <polygon points="0 0, 10 3, 0 6" fill="#34495e"/>
+                </marker>
+            </defs>
+        </svg>
+    </div>
+    
+    <div class="warning">
+        <strong>💡 Remember:</strong> You must go through each normal form in order! You can't skip from unnormalized directly to 3NF!
+    </div>
+    
+    <div class="page-number">Page 13</div>
+</div>
+
+<!-- PAGE 14: Interactive Practice -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🎯 Normalization Practice Quiz</h1>
+    
+    <div class="interactive-area">
+        <h2 style="color: #2980b9; margin-top: 0;">Question 1: Identify the Violation</h2>
+        <p>A table has a field containing: <code>"555-1234, 555-5678, 555-9999"</code></p>
+        <p>Which normal form does this violate?</p>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf1" value="a"> 1NF (First Normal Form)
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf1" value="b"> 2NF (Second Normal Form)
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf1" value="c"> 3NF (Third Normal Form)
+            </label>
+        </div>
+        
+        <button class="btn btn-success" onclick="checkNFQuestion(1, 'a')">Check Answer</button>
+        <div id="nf1-feedback" class="feedback"></div>
+    </div>
+    
+    <div class="interactive-area" style="margin-top: 20px;">
+        <h2 style="color: #2980b9; margin-top: 0;">Question 2: Partial Dependency</h2>
+        <p>A table has composite key (StudentID, CourseID). The field StudentName depends only on StudentID. This violates which normal form?</p>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf2" value="a"> 1NF
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf2" value="b"> 2NF (Partial dependency!)
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf2" value="c"> 3NF
+            </label>
+        </div>
+        
+        <button class="btn btn-success" onclick="checkNFQuestion(2, 'b')">Check Answer</button>
+        <div id="nf2-feedback" class="feedback"></div>
+    </div>
+    
+    <div class="interactive-area" style="margin-top: 20px;">
+        <h2 style="color: #2980b9; margin-top: 0;">Question 3: Transitive Dependency</h2>
+        <p>In a table: StudentID → ZipCode → City. City depends on ZipCode, not directly on the primary key. This violates which normal form?</p>
+        
+        <div style="margin: 20px 0;">
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf3" value="a"> 1NF
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf3" value="b"> 2NF
+            </label>
+            <label style="display: block; padding: 10px; margin: 8px 0; background: white; border: 2px solid #95a5a6; border-radius: 8px; cursor: pointer;">
+                <input type="radio" name="nf3" value="c"> 3NF (Transitive dependency!)
+            </label>
+        </div>
+        
+        <button class="btn btn-success" onclick="checkNFQuestion(3, 'c')">Check Answer</button>
+        <div id="nf3-feedback" class="feedback"></div>
+    </div>
+    
+    <div class="note" style="margin-top: 20px;">
+        <strong>💡 Remember:</strong>
+        <ul>
+            <li>1NF = Atomic values only</li>
+            <li>2NF = No partial dependencies (on part of composite key)</li>
+            <li>3NF = No transitive dependencies (non-key → non-key)</li>
+        </ul>
+    </div>
+    
+    <div class="page-number">Page 14</div>
+</div>
+
+<!-- PAGE 15: Real-World Scenario -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🏪 Online Store Normalization</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">A3.2.6 - Practice Scenario</p>
+    
+    <h2>Unnormalized Orders</h2>
+    <div class="example">
+        <table style="font-size: 13px;">
+            <tr>
+                <th>OrderID</th>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Products</th>
+                <th>City</th>
+                <th>Zip</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>Alice</td>
+                <td><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="fb9abb969a9297d5989496">[email&#160;protected]</a></td>
+                <td style="background: #ffe5e5;">Laptop,Mouse</td>
+                <td style="background: #fff3cd;">NYC</td>
+                <td>10001</td>
+            </tr>
+        </table>
+        <p style="color: #e74c3c;">❌ Violates 1NF (multiple products) and 3NF (city→zip)</p>
+    </div>
+    
+    <h2>✅ Normalized to 3NF</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 12px;">
+        <table>
+            <caption><strong>Customers</strong></caption>
+            <tr><th>CustID</th><th>Name</th><th>Email</th><th>Zip</th></tr>
+            <tr><td>C1</td><td>Alice</td><td>a@...</td><td>10001</td></tr>
+        </table>
+        <table>
+            <caption><strong>ZipCodes</strong></caption>
+            <tr><th>Zip</th><th>City</th><th>State</th></tr>
+            <tr><td>10001</td><td>NYC</td><td>NY</td></tr>
+        </table>
+        <table>
+            <caption><strong>Orders</strong></caption>
+            <tr><th>OrdID</th><th>CustID</th><th>Date</th></tr>
+            <tr><td>1</td><td>C1</td><td>2024-02-16</td></tr>
+        </table>
+        <table>
+            <caption><strong>OrderItems</strong></caption>
+            <tr><th>OrdID</th><th>ProdID</th><th>Qty</th></tr>
+            <tr><td>1</td><td>P1</td><td>1</td></tr>
+            <tr><td>1</td><td>P2</td><td>1</td></tr>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 15</div>
+</div>
+
+<!-- PAGE 16: Denormalization -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>🔄 Denormalization</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">A3.2.7 - Strategic Redundancy</p>
+    
+    <h2>Definition</h2>
+    <div class="box">
+        <p><span class="key-term">Denormalization:</span> Intentionally adding redundancy to improve <span class="highlight">query performance</span>.</p>
+    </div>
+    
+    <h2>Advantages vs Disadvantages</h2>
+    <table>
+        <tr>
+            <th>Advantages ✅</th>
+            <th>Disadvantages ❌</th>
+        </tr>
+        <tr>
+            <td>Faster query performance</td>
+            <td>More storage space needed</td>
+        </tr>
+        <tr>
+            <td>Fewer table joins</td>
+            <td>Complex update logic</td>
+        </tr>
+        <tr>
+            <td>Simpler SQL queries</td>
+            <td>Data integrity risks</td>
+        </tr>
+        <tr>
+            <td>Lower CPU usage</td>
+            <td>Anomalies can return</td>
+        </tr>
+        <tr>
+            <td>Better for read-heavy apps</td>
+            <td>Maintenance overhead</td>
+        </tr>
+    </table>
+    
+    <h2>When to Denormalize?</h2>
+    <div class="box" style="background: #e8f5e9;">
+        <h3 style="color: #27ae60;">✓ Good Candidates:</h3>
+        <ul>
+            <li>Read-heavy applications (e-commerce, news sites)</li>
+            <li>Reporting & analytics databases</li>
+            <li>Data warehouses</li>
+            <li>Historical snapshots</li>
+            <li>Performance-critical queries</li>
+        </ul>
+    </div>
+    
+    <div class="box" style="background: #fff3cd;">
+        <h3 style="color: #e67e22;">⚠️ Poor Candidates:</h3>
+        <ul>
+            <li>Write-heavy applications (banking)</li>
+            <li>Transactional systems</li>
+            <li>Frequently changing data</li>
+            <li>Small databases</li>
+        </ul>
+    </div>
+    
+    <div class="warning">
+        <strong>Golden Rule:</strong> Start normalized, measure performance, then denormalize ONLY proven bottlenecks!
+    </div>
+    
+    <div class="page-number">Page 16</div>
+</div>
+
+<!-- PAGE 17: Denormalization Advantages & Disadvantages -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>⚖️ Denormalization: Pros & Cons</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">Detailed Analysis</p>
+    
+    <h2>✅ Advantages of Denormalizing Databases</h2>
+    
+    <div class="box" style="background: #d4edda; border-left: 5px solid #28a745;">
+        <h3 style="color: #155724; margin-top: 0;">1. Improved Query Performance</h3>
+        <p>Denormalization significantly <span class="highlight">reduces the number of table joins</span> required to retrieve data. When related data is stored together, queries execute faster because the database engine doesn't need to match and combine rows from multiple tables.</p>
+        <p><strong>Example:</strong> Instead of joining 5 tables to display a product page, all product information (including category name, brand, supplier) is stored in one table, resulting in a simple SELECT statement that runs 10x faster.</p>
+    </div>
+    
+    <div class="box" style="background: #d4edda; border-left: 5px solid #28a745;">
+        <h3 style="color: #155724; margin-top: 0;">2. Simplified Queries</h3>
+        <p>SQL queries become <span class="highlight">easier to write and understand</span> when developers don't need to remember complex join conditions across multiple tables. This reduces the likelihood of errors and makes the codebase more maintainable.</p>
+        <p><strong>Example:</strong> A single <code>SELECT * FROM Orders</code> returns all order details instead of requiring JOINs with Customers, Products, and Shipping tables.</p>
+    </div>
+    
+    <div class="box" style="background: #d4edda; border-left: 5px solid #28a745;">
+        <h3 style="color: #155724; margin-top: 0;">3. Reduced Database Load</h3>
+        <p>Fewer joins mean <span class="highlight">less CPU and memory usage</span> on the database server. During peak traffic periods, this can prevent server overload and maintain responsive performance for users.</p>
+        <p><strong>Example:</strong> An e-commerce site handling 10,000 requests per second can serve more customers with the same hardware when product queries don't require multiple table joins.</p>
+    </div>
+    
+    <div class="box" style="background: #d4edda; border-left: 5px solid #28a745;">
+        <h3 style="color: #155724; margin-top: 0;">4. Better for Read-Heavy Applications</h3>
+        <p>Applications where data is <span class="highlight">read far more often than written</span> (like blogs, news sites, product catalogs) benefit greatly from denormalization because the performance gain on reads outweighs the cost of more complex writes.</p>
+        <p><strong>Example:</strong> A news website where articles are written once but read millions of times can store author name, category, and tags directly with each article.</p>
+    </div>
+    
+    <div class="box" style="background: #d4edda; border-left: 5px solid #28a745;">
+        <h3 style="color: #155724; margin-top: 0;">5. Historical Data Preservation</h3>
+        <p>Denormalization allows you to <span class="highlight">capture data as it existed at a specific moment</span>, which is crucial for audit trails and historical records.</p>
+        <p><strong>Example:</strong> Storing the customer's shipping address directly in the Order table preserves where the order was shipped, even if the customer moves and updates their address later.</p>
+    </div>
+    
+    <div class="box" style="background: #d4edda; border-left: 5px solid #28a745;">
+        <h3 style="color: #155724; margin-top: 0;">6. Cost Savings on Infrastructure</h3>
+        <p>Improved query performance can <span class="highlight">reduce the need for expensive database hardware</span> upgrades or additional servers, leading to lower infrastructure costs.</p>
+    </div>
+    
+    <div class="page-number">Page 17</div>
+</div>
+
+<!-- PAGE 18: Disadvantages of Denormalization -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>⚖️ Denormalization Disadvantages</h1>
+    
+    <h2>❌ Disadvantages of Denormalizing Databases</h2>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">1. Increased Storage Requirements</h3>
+        <p>Denormalization creates <span class="highlight">data redundancy</span>, meaning the same information is stored multiple times. This consumes more disk space and can significantly increase storage costs for large databases.</p>
+        <p><strong>Example:</strong> If a product category name "Electronics" is stored with each of 10,000 products instead of once in a Categories table, that's 10,000 duplicate copies of the same text.</p>
+    </div>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">2. Complex Update Operations</h3>
+        <p>When data is duplicated across multiple records, <span class="highlight">updates become more complicated</span>. You must update every copy of the data to maintain consistency, which requires more complex code and careful programming.</p>
+        <p><strong>Example:</strong> If a category name changes from "Electronics" to "Consumer Electronics", you must update 10,000 product records instead of just one category record. Missing even one record creates inconsistency.</p>
+    </div>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">3. Data Integrity Risks</h3>
+        <p>With redundant data, there's a <span class="highlight">higher risk of inconsistencies</span>. If updates fail partway through or if different parts of the application update data differently, you can end up with conflicting information.</p>
+        <p><strong>Example:</strong> Product #101 might show category "Electronics" while product #102 shows "Consumer Electronics" for the same category, confusing users and breaking reports.</p>
+    </div>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">4. Return of Database Anomalies</h3>
+        <p>The very problems that normalization solved (insert, update, and delete anomalies) can <span class="highlight">reappear in denormalized databases</span>, requiring careful handling in application code.</p>
+        <p><strong>Example:</strong> You might not be able to add a new category until you have at least one product in it, or deleting the last product in a category might lose the category information entirely.</p>
+    </div>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">5. Increased Development Complexity</h3>
+        <p>Developers must write and maintain <span class="highlight">additional code to manage redundancy</span>, including triggers, stored procedures, or application logic to ensure all copies of data stay synchronized.</p>
+        <p><strong>Example:</strong> Updating a customer's email address might require triggers that propagate the change to the Orders table, Wishlist table, and Reviews table.</p>
+    </div>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">6. Slower Write Operations</h3>
+        <p>While reads are faster, <span class="highlight">writes become slower</span> because the database must update multiple locations and maintain indexes on redundant data.</p>
+        <p><strong>Example:</strong> Inserting a new order might require updating summary tables, cached counts, and denormalized customer statistics, making the INSERT operation take 5x longer.</p>
+    </div>
+    
+    <div class="box" style="background: #f8d7da; border-left: 5px solid #dc3545;">
+        <h3 style="color: #721c24; margin-top: 0;">7. Difficult to Modify Schema</h3>
+        <p>Changing the database structure becomes <span class="highlight">more challenging</span> when data is spread across many tables. Schema migrations require careful planning to maintain data consistency.</p>
+    </div>
+    
+    <div class="warning">
+        <strong>⚡ Important Decision:</strong> Denormalization should only be used after careful consideration of these trade-offs. Always normalize first, measure performance, then denormalize only specific bottlenecks!
+    </div>
+    
+    <div class="page-number">Page 18</div>
+</div>
+
+<!-- PAGE 19: Summary -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📚 Summary & Exam Tips</h1>
+    
+    <div class="box">
+        <h3>Quick Reference:</h3>
+        <table style="font-size: 16px;">
+            <tr>
+                <th>Topic</th>
+                <th>Key Points</th>
+            </tr>
+            <tr>
+                <td><strong>Schema</strong></td>
+                <td>Conceptual → Logical → Physical</td>
+            </tr>
+            <tr>
+                <td><strong>ERD</strong></td>
+                <td>Entities, Relationships, Cardinality</td>
+            </tr>
+            <tr>
+                <td><strong>Data Types</strong></td>
+                <td>VARCHAR, INT, DATE, DECIMAL</td>
+            </tr>
+            <tr>
+                <td><strong>1NF</strong></td>
+                <td>Atomic values only</td>
+            </tr>
+            <tr>
+                <td><strong>2NF</strong></td>
+                <td>No partial dependencies</td>
+            </tr>
+            <tr>
+                <td><strong>3NF</strong></td>
+                <td>No transitive dependencies</td>
+            </tr>
+        </table>
+    </div>
+    
+    <h2>🎯 Exam Tips:</h2>
+    <div class="note">
+        <ul>
+            <li>✓ Show normalization steps clearly</li>
+            <li>✓ Draw ERDs with proper symbols</li>
+            <li>✓ Identify all dependencies (A → B)</li>
+            <li>✓ Mark primary keys (underline) and foreign keys (FK)</li>
+            <li>✓ Justify denormalization with performance reasoning</li>
+        </ul>
+    </div>
+    
+    <h2>Practice Questions:</h2>
+    <div class="example">
+        <p><strong>1.</strong> Explain the difference between conceptual, logical, and physical schema with examples.</p>
+        <p><strong>2.</strong> What data types would you use for: product price, customer email, date of birth, and product description?</p>
+        <p><strong>3.</strong> A table has columns: (StudentID, CourseID, StudentName, CourseName, Grade). Identify all violations and normalize to 3NF.</p>
+        <p><strong>4.</strong> Draw an ERD for a hospital system with Patients, Doctors, and Appointments. Include cardinality.</p>
+        <p><strong>5.</strong> When would you denormalize a database? Give two specific scenarios with justification.</p>
+    </div>
+    
+    <div class="note">
+        <strong>📋 See Pages 20-22 for the complete mark scheme and model answers!</strong>
+    </div>
+    
+    <div class="page-number">Page 19</div>
+</div>
+
+<!-- PAGE 20: Mark Scheme Q1-Q2 -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📋 Mark Scheme & Answers</h1>
+    <p style="text-align: center; font-size: 18px; color: #7f8c8d;">Practice Questions from Page 19</p>
+    
+    <div class="box" style="background: #e8f5e9;">
+        <h2 style="color: #27ae60; margin-top: 0;">Question 1 [6 marks]</h2>
+        <p><strong>Explain the difference between conceptual, logical, and physical schema with examples.</strong></p>
+        
+        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+            <p><strong>✓ Model Answer:</strong></p>
+            
+            <p><span class="highlight">Conceptual Schema (2 marks):</span></p>
+            <ul style="font-size: 18px;">
+                <li>High-level, abstract view of the database [1 mark]</li>
+                <li>Focuses on WHAT data exists (entities and relationships), not HOW it's stored [1 mark]</li>
+                <li><strong>Example:</strong> Shows "Students enroll in Courses" without data types or storage details</li>
+            </ul>
+            
+            <p><span class="highlight">Logical Schema (2 marks):</span></p>
+            <ul style="font-size: 18px;">
+                <li>Defines HOW data is organized using tables, columns, and data types [1 mark]</li>
+                <li>Includes primary keys, foreign keys, and constraints [1 mark]</li>
+                <li><strong>Example:</strong> Students(StudentID INT PK, Name VARCHAR(50), Email VARCHAR(100))</li>
+            </ul>
+            
+            <p><span class="highlight">Physical Schema (2 marks):</span></p>
+            <ul style="font-size: 18px;">
+                <li>Describes WHERE and HOW data is actually stored on disk [1 mark]</li>
+                <li>Includes file structures, indexes, storage engine, and optimization details [1 mark]</li>
+                <li><strong>Example:</strong> students.ibd file, InnoDB engine, B-Tree index on StudentID</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="box" style="background: #fff3e0; margin-top: 20px;">
+        <h2 style="color: #e67e22; margin-top: 0;">Question 2 [4 marks]</h2>
+        <p><strong>What data types would you use for: product price, customer email, date of birth, and product description?</strong></p>
+        
+        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+            <p><strong>✓ Model Answer:</strong></p>
+            <ul style="font-size: 18px;">
+                <li><strong>Product Price:</strong> DECIMAL(10,2) [1 mark]
+                    <br><em>Reason: Exact monetary values, 2 decimal places, avoids float rounding errors</em></li>
+                <li><strong>Customer Email:</strong> VARCHAR(100) [1 mark]
+                    <br><em>Reason: Variable-length string, typically under 100 characters</em></li>
+                <li><strong>Date of Birth:</strong> DATE [1 mark]
+                    <br><em>Reason: Stores dates in YYYY-MM-DD format</em></li>
+                <li><strong>Product Description:</strong> TEXT or VARCHAR(500) [1 mark]
+                    <br><em>Reason: TEXT for long descriptions, VARCHAR for shorter ones</em></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="page-number">Page 20</div>
+</div>
+
+<!-- PAGE 21: Mark Scheme Q3 -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📋 Mark Scheme (continued)</h1>
+    
+    <div class="box" style="background: #e3f2fd;">
+        <h2 style="color: #2196f3; margin-top: 0;">Question 3 [8 marks]</h2>
+        <p><strong>Table: (StudentID, CourseID, StudentName, CourseName, Grade). Identify violations and normalize to 3NF.</strong></p>
+        
+        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+            <p><strong>✓ Violations Identified (3 marks):</strong></p>
+            <ul style="font-size: 17px;">
+                <li>Table IS in 1NF (atomic values) [1 mark]</li>
+                <li>Violates 2NF: StudentName depends only on StudentID (partial dependency) [1 mark]</li>
+                <li>Violates 2NF: CourseName depends only on CourseID (partial dependency) [1 mark]</li>
+            </ul>
+            
+            <p style="margin-top: 15px;"><strong>✓ Normalized to 3NF (5 marks):</strong></p>
+            
+            <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                <p style="font-weight: bold;">Students Table:</p>
+                <table style="font-size: 15px; margin: 5px 0;">
+                    <tr>
+                        <th style="background: #f39c12;">StudentID (PK)</th>
+                        <th>StudentName</th>
+                    </tr>
+                    <tr><td>101</td><td>Alice</td></tr>
+                </table>
+                <p style="font-size: 16px;">✓ Removes StudentName partial dependency [1 mark]</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                <p style="font-weight: bold;">Courses Table:</p>
+                <table style="font-size: 15px; margin: 5px 0;">
+                    <tr>
+                        <th style="background: #f39c12;">CourseID (PK)</th>
+                        <th>CourseName</th>
+                    </tr>
+                    <tr><td>CS101</td><td>Computer Science</td></tr>
+                </table>
+                <p style="font-size: 16px;">✓ Removes CourseName partial dependency [1 mark]</p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin: 10px 0;">
+                <p style="font-weight: bold;">Enrollments Table:</p>
+                <table style="font-size: 15px; margin: 5px 0;">
+                    <tr>
+                        <th style="background: #f39c12;">StudentID (PK,FK)</th>
+                        <th style="background: #f39c12;">CourseID (PK,FK)</th>
+                        <th>Grade</th>
+                    </tr>
+                    <tr><td>101</td><td>CS101</td><td>A</td></tr>
+                </table>
+                <p style="font-size: 16px;">✓ Composite PK (StudentID, CourseID) [1 mark]</p>
+                <p style="font-size: 16px;">✓ Foreign keys to Students and Courses [1 mark]</p>
+                <p style="font-size: 16px;">✓ Grade depends on entire PK (2NF & 3NF achieved) [1 mark]</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="page-number">Page 21</div>
+</div>
+
+<!-- PAGE 22: Mark Scheme Q4-Q5 -->
+<div class="page">
+    <div class="spiral-hole" style="top: 50px;"></div>
+    <div class="spiral-hole" style="top: 150px;"></div>
+    <div class="spiral-hole" style="top: 250px;"></div>
+    <div class="spiral-hole" style="top: 350px;"></div>
+    <div class="spiral-hole" style="top: 450px;"></div>
+    <div class="spiral-hole" style="top: 550px;"></div>
+    <div class="spiral-hole" style="top: 650px;"></div>
+    <div class="spiral-hole" style="top: 750px;"></div>
+    <div class="spiral-hole" style="top: 850px;"></div>
+    <div class="spiral-hole" style="top: 950px;"></div>
+    
+    <h1>📋 Mark Scheme (final)</h1>
+    
+    <div class="box" style="background: #f3e5f5;">
+        <h2 style="color: #9c27b0; margin-top: 0;">Question 4 [6 marks]</h2>
+        <p><strong>Draw an ERD for a hospital system with Patients, Doctors, and Appointments. Include cardinality.</strong></p>
+        
+        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+            <p><strong>✓ Model Answer:</strong></p>
+            
+            <div class="diagram">
+                <svg viewBox="0 0 650 200" style="width: 100%; height: 220px;">
+                    <!-- Patient -->
+                    <rect x="30" y="60" width="130" height="80" fill="#e8f5e9" stroke="#27ae60" stroke-width="3" rx="5"/>
+                    <text x="95" y="95" text-anchor="middle" font-size="18" font-weight="bold">PATIENT</text>
+                    <text x="95" y="120" text-anchor="middle" font-size="14">PatientID</text>
+                    
+                    <!-- has -->
+                    <line x1="160" y1="100" x2="260" y2="100" stroke="#34495e" stroke-width="2"/>
+                    <text x="210" y="90" text-anchor="middle" font-size="14" font-style="italic">has</text>
+                    <text x="185" y="120" text-anchor="middle" font-size="16" font-weight="bold">1</text>
+                    <text x="235" y="120" text-anchor="middle" font-size="16" font-weight="bold">M</text>
+                    
+                    <!-- Appointment -->
+                    <rect x="260" y="60" width="130" height="80" fill="#fff3e0" stroke="#ff9800" stroke-width="3" rx="5"/>
+                    <text x="325" y="90" text-anchor="middle" font-size="16" font-weight="bold">APPOINTMENT</text>
+                    <text x="325" y="110" text-anchor="middle" font-size="14">ApptID</text>
+                    <text x="325" y="128" text-anchor="middle" font-size="13">DateTime</text>
+                    
+                    <!-- with -->
+                    <line x1="390" y1="100" x2="490" y2="100" stroke="#34495e" stroke-width="2"/>
+                    <text x="440" y="90" text-anchor="middle" font-size="14" font-style="italic">with</text>
+                    <text x="415" y="120" text-anchor="middle" font-size="16" font-weight="bold">M</text>
+                    <text x="465" y="120" text-anchor="middle" font-size="16" font-weight="bold">1</text>
+                    
+                    <!-- Doctor -->
+                    <rect x="490" y="60" width="130" height="80" fill="#e3f2fd" stroke="#2196f3" stroke-width="3" rx="5"/>
+                    <text x="555" y="95" text-anchor="middle" font-size="18" font-weight="bold">DOCTOR</text>
+                    <text x="555" y="120" text-anchor="middle" font-size="14">DoctorID</text>
+                </svg>
+            </div>
+            
+            <p style="margin-top: 15px;"><strong>Mark Allocation:</strong></p>
+            <ul style="font-size: 17px;">
+                <li>✓ Three entities as rectangles (PATIENT, APPOINTMENT, DOCTOR) [2 marks]</li>
+                <li>✓ Relationships shown between entities [2 marks]</li>
+                <li>✓ Correct cardinality: Patient(1) - Appointment(M) [1 mark]</li>
+                <li>✓ Correct cardinality: Appointment(M) - Doctor(1) [1 mark]</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="box" style="background: #ffebee; margin-top: 15px;">
+        <h2 style="color: #c62828; margin-top: 0;">Question 5 [6 marks]</h2>
+        <p><strong>When would you denormalize? Give two scenarios with justification.</strong></p>
+        
+        <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px;">
+            <p><strong>✓ Scenario 1 - E-commerce (3 marks):</strong></p>
+            <ul style="font-size: 17px;">
+                <li><strong>When:</strong> High-traffic product pages read millions of times, rarely updated [1 mark]</li>
+                <li><strong>What:</strong> Store category name, brand with product (not via FK) [1 mark]</li>
+                <li><strong>Why:</strong> Eliminates 3-4 joins, reduces query time from 50ms to 5ms [1 mark]</li>
+            </ul>
+            
+            <p style="margin-top: 10px;"><strong>✓ Scenario 2 - Historical Records (3 marks):</strong></p>
+            <ul style="font-size: 17px;">
+                <li><strong>When:</strong> Orders must preserve exact historical state [1 mark]</li>
+                <li><strong>What:</strong> Store customer address, product name, price in Order table [1 mark]</li>
+                <li><strong>Why:</strong> Preserves data even if customer moves or prices change [1 mark]</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 10px;">
+        <h2 style="color: #155724; margin: 0;">✅ Total: 30 marks</h2>
+    </div>
+    
+    <div class="page-number">Page 22</div>
+</div>
+
+<script>
+// Interactive JavaScript for auto-grading practice questions
+
+// ERD Question Checking - Globally accessible
+function checkERDQuestion(questionNum, correctAnswer) {
+    const selectedOption = document.querySelector(`input[name="q${questionNum}"]:checked`);
+    const feedback = document.getElementById(`q${questionNum}-feedback`);
+    
+    if (!selectedOption) {
+        feedback.className = 'feedback show error';
+        feedback.textContent = '⚠️ Please select an answer first!';
+        return;
+    }
+    
+    if (selectedOption.value === correctAnswer) {
+        feedback.className = 'feedback show success';
+        const explanations = {
+            1: '✓ Correct! One patient can have MANY appointments (1:M relationship).',
+            2: '✓ Correct! Rectangles represent entities in ERDs.',
+            3: '✓ Correct! Many students can enroll in many courses, so it\'s an M:N (Many-to-Many) relationship.'
+        };
+        feedback.textContent = explanations[questionNum];
+    } else {
+        feedback.className = 'feedback show error';
+        const hints = {
+            1: '✗ Incorrect. Think about it: Can one patient have multiple appointments? And can one appointment belong to multiple patients?',
+            2: '✗ Incorrect. Remember: Rectangles = Entities, Diamonds = Relationships, Ovals = Attributes.',
+            3: '✗ Incorrect. Consider: Can one student take multiple courses? Can one course have multiple students enrolled?'
+        };
+        feedback.textContent = hints[questionNum];
+    }
+}
+
+// Normalization Form Question Checking - Globally accessible
+function checkNFQuestion(questionNum, correctAnswer) {
+    const selectedOption = document.querySelector(`input[name="nf${questionNum}"]:checked`);
+    const feedback = document.getElementById(`nf${questionNum}-feedback`);
+    
+    if (!selectedOption) {
+        feedback.className = 'feedback show error';
+        feedback.textContent = '⚠️ Please select an answer first!';
+        return;
+    }
+    
+    if (selectedOption.value === correctAnswer) {
+        feedback.className = 'feedback show success';
+        const explanations = {
+            1: '✓ Correct! Multiple phone numbers in one field violates 1NF because values must be atomic (single, indivisible).',
+            2: '✓ Correct! This is a partial dependency - StudentName depends on only PART of the composite key (StudentID), violating 2NF.',
+            3: '✓ Correct! This is a transitive dependency - City depends on ZipCode, which depends on StudentID. This violates 3NF.'
+        };
+        feedback.textContent = explanations[questionNum];
+    } else {
+        feedback.className = 'feedback show error';
+        const hints = {
+            1: '✗ Incorrect. When you have multiple values in one cell (separated by commas), which basic rule of normalization is broken?',
+            2: '✗ Incorrect. Remember: Partial dependency means a non-key attribute depends on only PART of a composite primary key.',
+            3: '✗ Incorrect. When a non-key attribute depends on another non-key attribute (instead of the primary key), what is this called?'
+        };
+        feedback.textContent = hints[questionNum];
+    }
+}
+
+// Initialize drag and drop on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDragDrop();
+});
+
+// Drag and drop functionality
+function initializeDragDrop() {
+    const draggables = document.querySelectorAll('.draggable');
+    const dropZones = document.querySelectorAll('.drop-zone');
+    
+    draggables.forEach(draggable => {
+        draggable.addEventListener('dragstart', handleDragStart);
+        draggable.addEventListener('dragend', handleDragEnd);
+    });
+    
+    dropZones.forEach(zone => {
+        zone.addEventListener('dragover', handleDragOver);
+        zone.addEventListener('drop', handleDrop);
+        zone.addEventListener('dragleave', handleDragLeave);
+    });
+}
+
+let draggedElement = null;
+
+function handleDragStart(e) {
+    draggedElement = this;
+    this.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/html', this.innerHTML);
+}
+
+function handleDragEnd(e) {
+    this.classList.remove('dragging');
+}
+
+function handleDragOver(e) {
+    if (e.preventDefault) {
+        e.preventDefault();
+    }
+    e.dataTransfer.dropEffect = 'move';
+    this.classList.add('drag-over');
+    return false;
+}
+
+function handleDragLeave(e) {
+    this.classList.remove('drag-over');
+}
+
+function handleDrop(e) {
+    if (e.stopPropagation) {
+        e.stopPropagation();
+    }
+    
+    this.classList.remove('drag-over');
+    
+    if (draggedElement) {
+        this.appendChild(draggedElement);
+    }
+    
+    return false;
+}
+
+function checkNormalizationAnswer(activityId) {
+    // Implementation for checking answers
+    const feedback = document.getElementById(activityId + '-feedback');
+    // Logic to validate the drag-drop arrangement
+    feedback.classList.add('show');
+}
+
+function resetActivity(activityId) {
+    // Reset drag-drop activity
+    location.reload();
+}
+</script>
+
+</body>
+</html>
